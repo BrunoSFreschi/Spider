@@ -1,22 +1,23 @@
-﻿using System.Net.Http.Headers;
+﻿using var httpClient = new HttpClient();
 
+var url = "https://www.4devs.com.br/ferramentas_online.php";
 
-var client = new HttpClient();
-var request = new HttpRequestMessage
+httpClient.DefaultRequestHeaders.Referrer =
+    new Uri("https://www.4devs.com.br/gerador_de_pessoas");
+
+var parametros = new Dictionary<string, string>
 {
-    Method = HttpMethod.Post,
-    RequestUri = new Uri("https://geradordepessoas.org/api/generate"),
-    Content = new StringContent("{\n  \"quantidade\": 50,\n  \"pontuacao\": \"sim\"\n}")
-    {
-        Headers =
-        {
-            ContentType = new MediaTypeHeaderValue("application/json")
-        }
-    }
+    ["acao"] = "gerar_pessoa",
+    ["pontuacao"] = "S",
+    ["txt_qtde"] = "30"
 };
-using (var response = await client.SendAsync(request))
-{
-    response.EnsureSuccessStatusCode();
-    var body = await response.Content.ReadAsStringAsync();
-    Console.WriteLine(body);
-}
+
+using var content = new FormUrlEncodedContent(parametros);
+
+using var response = await httpClient.PostAsync(url, content);
+
+response.EnsureSuccessStatusCode();
+
+string resultado = await response.Content.ReadAsStringAsync();
+
+Console.WriteLine(resultado);
